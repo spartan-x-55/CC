@@ -1,0 +1,79 @@
+public class ProductController {
+
+    public Product_Inventory__c product {get; set;}
+    public List<Product_Inventory__c> productList {get; set;}
+    
+    // This ID variable is used by both Edit and Delete actions
+    public Id selectedId {get; set;} 
+
+    // Constructor
+    public ProductController() {
+        product = new Product_Inventory__c();
+        loadProducts();
+    }
+
+    // Load products from Database
+    public void loadProducts() {
+        productList = [
+            SELECT Id, Product_Name__c, Serial_No__c, Manufacture_Date__c, Expiry_Date__c 
+            FROM Product_Inventory__c
+            ORDER BY CreatedDate DESC
+        ];
+        
+    }
+
+    // Add a NEW Product
+    public void addProduct() {
+        try {
+            insert product;
+            product = new Product_Inventory__c(); // Reset form
+            loadProducts();
+        } catch(Exception e) {
+            System.debug('Error inserting product: ' + e.getMessage());
+        }
+    }
+
+    // ==========================================
+    // NEW FUNCTIONS TO SUPPORT YOUR VF PAGE
+    // ==========================================
+
+    // 1. EDIT: Fetch the record to be edited into the 'product' variable
+    public void editProduct() {
+        if(selectedId != null) {
+            product = [
+                SELECT Id, Product_Name__c, Serial_No__c, Manufacture_Date__c, Expiry_Date__c 
+                FROM Product_Inventory__c 
+                WHERE Id = :selectedId 
+                LIMIT 1
+            ];
+        }
+    }
+
+    // 2. UPDATE: Save the changes made to the existing 'product' record
+    public void updateProduct() {
+        if(product.Id != null) {
+            try {
+                update product;
+                product = new Product_Inventory__c(); // Reset form to 'Add' mode after update
+                loadProducts();
+            } catch(Exception e) {
+                System.debug('Error updating product: ' + e.getMessage());
+            }
+        }
+    }
+
+    // 3. DELETE: Remove the record
+    public void deleteProduct() {
+        if(selectedId != null) {
+            delete [SELECT Id FROM Product_Inventory__c WHERE Id = :selectedId];
+            
+            // If we were editing the record we just deleted, reset the form
+            if(product.Id == selectedId) {
+                product = new Product_Inventory__c();
+            }
+            
+            loadProducts();
+        }
+    }
+}
+

@@ -1,0 +1,57 @@
+<apex:page controller="StudentController">
+
+    <apex:form id="form">
+
+        <h2>Student Records Management</h2>
+
+        <!-- FORM -->
+        <apex:pageBlock title="Add / Edit Student">
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputText value="{!studentObj.Name}" label="Name"/>
+                <apex:inputText value="{!studentObj.Roll_No__c}" label="Roll No"/>
+                <apex:inputText value="{!studentObj.Class__c}" label="Class"/>
+                <apex:inputText value="{!studentObj.Phone_no__c}" label="Mobile No"/>
+
+            </apex:pageBlockSection>
+
+            <apex:commandButton value="Save"
+                action="{!saveStudent}"
+                rerender="table,form"/>
+        </apex:pageBlock>
+
+        <!-- TABLE -->
+        <apex:pageBlock title="Student List">
+
+            <apex:pageBlockTable value="{!studentList}" var="s" id="table">
+
+                <apex:column value="{!s.Name}" headerValue="Name"/>
+                <apex:column value="{!s.Roll_No__c}" headerValue="Roll No"/>
+                <apex:column value="{!s.Class__c}" headerValue="Class"/>
+                <apex:column value="{!s.Phone_no__c}" headerValue="Mobile No"/>
+
+                <apex:column headerValue="Action">
+
+                    <!-- EDIT -->
+                    <apex:commandButton value="Edit"
+                        action="{!editStudent}"
+                        rerender="form">
+                        <apex:param name="id" value="{!s.Id}" assignTo="{!selectedId}"/>
+                    </apex:commandButton>
+
+                    <!-- DELETE -->
+                    <apex:commandButton value="Delete"
+                        action="{!deleteStudent}"
+                        rerender="table">
+                        <apex:param name="id" value="{!s.Id}" assignTo="{!selectedId}"/>
+                    </apex:commandButton>
+
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>

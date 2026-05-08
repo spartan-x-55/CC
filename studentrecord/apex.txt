@@ -1,0 +1,52 @@
+public class StudentController {
+
+    public StudentRecords__c studentObj { get; set; }
+    public List<StudentRecords__c> studentList { get; set; }
+    public Id selectedId { get; set; }
+
+    // Constructor
+    public StudentController() {
+        studentObj = new StudentRecords__c();
+        loadStudents();
+    }
+
+    // Load all students
+    public void loadStudents() {
+        studentList = [SELECT Id, Name, Roll_No__c, Class__c, Phone_No__c 
+                       FROM StudentRecords__c];
+    }
+
+    // Save (Insert + Update)
+    public void saveStudent() {
+        if(studentObj.Id == null) {
+            insert studentObj;
+        } else {
+            update studentObj;
+        }
+        studentObj = new StudentRecords__c();
+        loadStudents();
+    }
+
+    // Edit record
+    public void editStudent() {
+        if(selectedId != null) {
+            List<StudentRecords__c> temp = [
+                SELECT Id, Name, Roll_No__c, Class__c, Phone_No__c 
+                FROM StudentRecords__c 
+                WHERE Id = :selectedId LIMIT 1
+            ];
+
+            if(!temp.isEmpty()) {
+                studentObj = temp[0];
+            }
+        }
+    }
+
+    // Delete record
+    public void deleteStudent() {
+        if(selectedId != null) {
+            delete [SELECT Id FROM StudentRecords__c WHERE Id = :selectedId LIMIT 1];
+            loadStudents();
+        }
+    }
+}

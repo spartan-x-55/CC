@@ -1,0 +1,54 @@
+<apex:page controller="EmailController">
+
+    <apex:sectionHeader title="Salesforce Email Service"
+        subtitle="Send Email Notification" />
+
+    <apex:form enctype="multipart/form-data">
+
+        <!-- Messages -->
+        <apex:pageMessages />
+
+        <apex:pageBlock title="Compose Email">
+
+            <apex:pageBlockSection columns="1">
+
+                <!-- Recipient -->
+                <apex:inputText value="{!toEmail}"
+                    label="Recipient Email"
+                    required="true"/>
+
+                <!-- Subject -->
+                <apex:inputText value="{!subject}"
+                    label="Subject"/>
+
+                <!-- Body -->
+                <apex:inputTextarea value="{!body}"
+                    label="Message Body"
+                    rows="8"
+                    cols="60"/>
+
+                <!-- Attachment -->
+                <apex:pageBlockSectionItem >
+
+                    <apex:outputLabel value="Attachment"/>
+
+                    <apex:inputFile value="{!fileBody}"
+                        filename="{!fileName}"/>
+
+                </apex:pageBlockSectionItem>
+
+            </apex:pageBlockSection>
+
+            <!-- Buttons -->
+            <apex:pageBlockButtons location="bottom">
+
+                <apex:commandButton value="Send Email"
+                    action="{!sendEmail}"/>
+
+            </apex:pageBlockButtons>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>

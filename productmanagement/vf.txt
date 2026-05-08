@@ -1,0 +1,77 @@
+<apex:page controller="ProductController">
+
+    <apex:form id="mainForm">
+
+        <h2>Product Inventory Management</h2>
+
+        <!-- Add/Edit Product Form -->
+        <apex:pageBlock title="Manage Product" id="productForm">
+
+            <apex:pageBlockSection columns="2">
+                <apex:inputText value="{!product.Product_Name__c}" label="Product Name"/>
+                <apex:inputText value="{!product.Serial_No__c}" label="Serial No"/>
+                <apex:inputField value="{!product.Manufacture_Date__c}"/>
+                <apex:inputField value="{!product.Expiry_Date__c}"/>
+            </apex:pageBlockSection>
+
+            <apex:pageBlockButtons location="bottom">
+                <!-- Show 'Add' only if the product is new (Id is null) -->
+                <apex:commandButton value="Add Product" 
+                                    action="{!addProduct}" 
+                                    rendered="{!product.Id == null}"
+                                    reRender="productForm, productTable"/>
+                
+                <!-- Show 'Update' only if we are editing an existing record -->
+                <apex:commandButton value="Update Product" 
+                                    action="{!updateProduct}" 
+                                    rendered="{!product.Id != null}"
+                                    reRender="productForm, productTable"/>
+                
+                <!-- Optional: Cancel button to clear the form -->
+                <apex:commandButton value="Cancel" 
+                                    action="{!loadProducts}" 
+                                    rendered="{!product.Id != null}"
+                                    reRender="productForm"/>
+            </apex:pageBlockButtons>
+
+        </apex:pageBlock>
+
+        <!-- Product List -->
+        <apex:pageBlock title="Product List">
+
+            <apex:pageBlockTable value="{!productList}" var="p" id="productTable">
+
+                <apex:column headerValue="Product Name" value="{!p.Product_Name__c}"/>
+                <apex:column headerValue="Serial No" value="{!p.Serial_No__c}"/>
+                <apex:column headerValue="Manufacture Date" value="{!p.Manufacture_Date__c}"/>
+                <apex:column headerValue="Expiry Date" value="{!p.Expiry_Date__c}"/>
+
+                <apex:column headerValue="Actions">
+                    <!-- EDIT BUTTON -->
+                    <apex:commandButton value="Edit" 
+                                        action="{!editProduct}" 
+                                        reRender="productForm">
+                        <apex:param name="editId" 
+                                    value="{!p.Id}" 
+                                    assignTo="{!selectedId}"/>
+                    </apex:commandButton>
+
+                    <!-- DELETE BUTTON -->
+                    <apex:commandLink value="Delete" 
+                                      action="{!deleteProduct}" 
+                                      reRender="productTable"
+                                      style="color:red; margin-left:10px;"
+                                      onclick="if(!confirm('Are you sure?')) return false;">
+                        <apex:param name="delId" 
+                                    value="{!p.Id}" 
+                                    assignTo="{!selectedId}"/>
+                    </apex:commandLink>
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>

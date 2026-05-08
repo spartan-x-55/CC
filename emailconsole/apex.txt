@@ -1,0 +1,55 @@
+public class EmailNotificationService {
+
+    public static void sendEmailWithAttachment() {
+
+        try {
+
+            // Create email object
+            Messaging.SingleEmailMessage mail =
+                new Messaging.SingleEmailMessage();
+
+            // Recipient
+            mail.setToAddresses(
+                new String[] { 'workgurupict@gmail.com' }
+            );
+
+            // Subject
+            mail.setSubject('Salesforce Email with Attachment');
+
+            // Email body
+            mail.setPlainTextBody(
+                'Hello,\n\nPlease find the attachment below.\n\nThank You.'
+            );
+
+            // Create attachment
+            Messaging.EmailFileAttachment attachment =
+                new Messaging.EmailFileAttachment();
+
+            // File name
+            attachment.setFileName('SampleFile.txt');
+
+            // File content
+            attachment.setBody(
+                Blob.valueOf(
+                    'This is sample attachment content\nline 1\nline 2'
+                )
+            );
+
+            // Attach file
+            mail.setFileAttachments(
+                new Messaging.EmailFileAttachment[] { attachment }
+            );
+
+            // Send email
+            Messaging.sendEmail(
+                new List<Messaging.SingleEmailMessage>{ mail }
+            );
+
+            System.debug('Email with attachment sent successfully!');
+
+        } catch (Exception e) {
+
+            System.debug('Error: ' + e.getMessage());
+        }
+    }
+}

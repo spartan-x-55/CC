@@ -1,0 +1,140 @@
+public class EmailController {
+
+    // Email fields
+    public String toEmail { get; set; }
+    public String subject { get; set; }
+    public String body { get; set; }
+
+    // Attachment fields
+    public String fileName { get; set; }
+    public Blob fileBody { get; set; }
+
+    // Main method
+    public PageReference sendEmail() {
+
+        try {
+
+            // Validate recipient email
+            if(String.isBlank(toEmail)) {
+
+                ApexPages.addMessage(
+                    new ApexPages.Message(
+                        ApexPages.Severity.ERROR,
+                        'Recipient email cannot be empty.'
+                    )
+                );
+
+                return null;
+            }
+
+            // Validate email format
+            if(!isValidEmail(toEmail)) {
+
+                ApexPages.addMessage(
+                    new ApexPages.Message(
+                        ApexPages.Severity.ERROR,
+                        'Invalid Email ID. Please enter a valid email address.'
+                    )
+                );
+
+                return null;
+            }
+
+            // Create email object
+            Messaging.SingleEmailMessage mail =
+                new Messaging.SingleEmailMessage();
+
+            // Set recipient
+            mail.setToAddresses(
+                new String[] { toEmail }
+            );
+
+            // Subject
+            if(String.isBlank(subject)) {
+                subject = 'Salesforce Email Notification';
+            }
+
+            mail.setSubject(subject);
+
+            // Body
+            if(String.isBlank(body)) {
+                body = 'This is an email sent using Salesforce Apex.';
+            }
+
+            mail.setPlainTextBody(body);
+
+            // Attachment handling
+            if(fileBody != null) {
+
+                Messaging.EmailFileAttachment attachment =
+                    new Messaging.EmailFileAttachment();
+
+                // Default filename if missing
+                if(String.isBlank(fileName)) {
+                    fileName = 'Attachment.pdf';
+                }
+
+                attachment.setFileName(fileName);
+
+                attachment.setBody(fileBody);
+
+                attachment.setContentType('application/pdf');
+
+                mail.setFileAttachments(
+                    new Messaging.EmailFileAttachment[] { attachment }
+                );
+            }
+
+            // Send email
+            Messaging.sendEmail(
+                new Messaging.SingleEmailMessage[] { mail }
+            );
+
+            // Success message
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.CONFIRM,
+                    'Email sent successfully!'
+                )
+            );
+
+            // Clear form
+            clearForm();
+
+        }
+        catch(Exception e) {
+
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.ERROR,
+                    'Error while sending email: ' + e.getMessage()
+                )
+            );
+        }
+
+        return null;
+    }
+
+    // Email validation method
+    private Boolean isValidEmail(String email) {
+
+        String emailRegex =
+            '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$';
+
+        Pattern pattern = Pattern.compile(emailRegex);
+
+        Matcher matcher = pattern.matcher(email);
+
+        return matcher.matches();
+    }
+
+    // Clear form fields
+    private void clearForm() {
+
+        toEmail = '';
+        subject = '';
+        body = '';
+        fileName = '';
+        fileBody = null;
+    }
+}

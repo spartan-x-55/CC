@@ -1,0 +1,123 @@
+public class EmployeeManagement {
+
+    // =========================
+    // ADD EMPLOYEE
+    // =========================
+    public static void addEmployee(String name, String email, Date birthDate, String dept) {
+        
+        // Email validation
+        if(!isValidEmail(email)) {
+            System.debug('Invalid Email ID!');
+            return;
+        }
+
+        // Insert record (Employee_ID__c is Auto Number → no need to pass)
+        Employee__c emp = new Employee__c(
+            Name = name, // Assuming name field remains the same or is the standard Name field
+            Employee_Email__c = email,
+            Birth_Date__c = birthDate,
+            Department__c = dept
+        );
+
+        insert emp;
+        System.debug('Employee Added Successfully!');
+    }
+
+    // =========================
+    // VIEW EMPLOYEES
+    // =========================
+    public static void viewEmployees() {
+        List<Employee__c> empList = [
+            SELECT Employee_ID__c, Name, Employee_Email__c, Birth_Date__c, Department__c
+            FROM Employee__c
+        ];
+
+        for(Employee__c e : empList) {
+            System.debug(
+                'ID: ' + e.Employee_ID__c +
+                ' | Name: ' + e.Name +
+                ' | Email: ' + e.Employee_Email__c +
+                ' | DOB: ' + e.Birth_Date__c +
+                ' | Dept: ' + e.Department__c
+            );
+        }
+    }
+
+    // =========================
+    // UPDATE EMPLOYEE (by Employee_ID)
+    // =========================
+    public static void updateEmployee(String empId, String newDept) {
+
+        List<Employee__c> empList = [
+            SELECT Id, Department__c
+            FROM Employee__c
+            WHERE Employee_ID__c = :empId
+            LIMIT 1
+        ];
+
+        if(!empList.isEmpty()) {
+            empList[0].Department__c = newDept;
+            update empList;
+            System.debug('Employee Updated Successfully!');
+        } else {
+            System.debug('Employee Not Found!');
+        }
+    }
+
+    // =========================
+    // DELETE EMPLOYEE (by Employee_ID)
+    // =========================
+    public static void deleteEmployee(String empId) {
+
+        List<Employee__c> empList = [
+            SELECT Id
+            FROM Employee__c
+            WHERE Employee_ID__c = :empId
+            LIMIT 1
+        ];
+
+        if(!empList.isEmpty()) {
+            delete empList;
+            System.debug('Employee Deleted Successfully!');
+        } else {
+            System.debug('Employee Not Found!');
+        }
+    }
+
+    // =========================
+    // EMAIL VALIDATION
+    // =========================
+    public static Boolean isValidEmail(String email) {
+        // Simple regex for email validation
+        Pattern pattern = Pattern.compile('^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$');
+        Matcher matcher = pattern.matcher(email);
+        return matcher.matches();
+    }
+
+    // =========================
+    // MENU DISPLAY
+    // =========================
+    public static void menu() {
+        System.debug('------ Employee Management ------');
+        System.debug('1. Add Employee');
+        System.debug('2. View Employees');
+        System.debug('3. Update Employee');
+        System.debug('4. Delete Employee');
+        System.debug('--------------------------------');
+    }
+}
+
+
+/*
+EmployeeManagement.addEmployee('Omkar', 'omkar@gmail.com', Date.newInstance(2003,5,10), 'IT');
+
+EmployeeManagement.viewEmployees();
+
+
+EmployeeManagement.deleteEmployee('EMP-0004');
+
+EmployeeManagement.updateEmployee('EMP-0001','COMP');
+
+EmployeeManagement.addEmployee('Gurudev','g@dev.com',Date.newInstance(2004,12,19),'BOSS');
+
+*/
